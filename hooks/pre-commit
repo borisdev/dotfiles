@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Refuse commits that would publish secrets, private files, email addresses or IPs.
+
+This repo is public. Enabled by bootstrap.sh (git config core.hooksPath hooks).
+If a match is a false positive, fix the pattern here rather than using --no-verify.
+"""
+import re, subprocess, sys
+
+PRIVATE_NAMES = re.compile(
+    r"(^|/)(\.env(\..+)?|\.envrc|\.secret|.+\.age|.+\.pem|.+\.key|id_(rsa|ed25519|ecdsa)[^/]*"
+    r"|\.databrickscfg|\.netrc|\.npmrc|\.pypirc|passwords\.conf|account\.muttrc|.+\.local"
+    r"|\.gitconfig-personal|.+\.sqlite3?|.+\.shada|.+\.sw[op]|\.DS_Store)$")
+SECRETS = {
+    "OpenAI/Anthropic key": r"sk-(?:ant-)?[A-Za-z0-9_\-]{20,}",
+    "GitHub token":         r"(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}|github_pat_\w{30,}",
+    "AWS access key":       r"(?:AKIA|ASIA)[0-9A-Z]{16}",
+    "Slack token":          r"xox[abprs]-[\w-]{10,}",
+    "Google API key":       r"AIza[\w\-]{35}",
+    "Databricks token":     r"dapi[0-9a-f]{32}",
+    "Hugging Face token":   r"hf_[A-Za-z]{30,}",
+    "private key":          r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
+    "Azure key":            r"(?:AccountKey|SharedAccessKey)=[A-Za-z0-9+/=]{20,}",
+    "password/key value":   r"(?i)\b\w*(?:api[_-]?key|secret|token|passw(?:or)?d|pwd)\w*\s*[=:]\s*['\"]?"
+                            r"(?!\$|<|\{|your|xxx|none|null|true|false|vim\.|os\.|process\.)[A-Za-z0-9+/_\-\.]{12,}",
+    "URL with password":    r"[a-z]+://[^/\s:@]+:[^/\s@]{4,}@",
+    "email address":        r"[A-Za-z0-9._%+-]+@(?!(?:users\.noreply\.github\.com|example\.com)\b)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b",
+    "IPv4 address":         r"\b(?!(?:127|0|10)\.)(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}\b",
+}
+
+def git(*args):
+    return subprocess.run(["git", *args], capture_output=True, check=True).stdout
+
+def mask(s):
+    return s[:4] + "…" if len(s) > 6 else s
+
+problems = []
+files = [f for f in git("diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z").decode().split("\0") if f]
+for f in files:
+    if PRIVATE_NAMES.search(f):
+        problems.append(f"{f}: private file type, keep it out of the repo")
+        continue
+    text = "\n".join(s.decode("latin-1") for s in re.findall(rb"[\x20-\x7e\t]{4,}", git("show", f":{f}")))
+    for n, line in enumerate(text.splitlines(), 1):
+        for rule, rx in SECRETS.items():
+            m = re.search(rx, line)
+            if m:
+                problems.append(f"{f}:{n}: {rule} [{mask(m.group(0))}]")
+
+if problems:
+    print("pre-commit: refusing to commit. This repo is public.\n", file=sys.stderr)
+    for p in problems:
+        print("  " + p, file=sys.stderr)
+    print("\nMove it to a per-machine *.local file or a file outside the repo (see examples/).", file=sys.stderr)
+    sys.exit(1)

@@ -1,0 +1,19 @@
+# Copy to ~/.zshrc.local and fill in. Sourced at the end of ~/.zshrc. Never committed.
+# Keys stay in files outside the repo (chmod 600), read here at shell startup.
+
+# --- Goose via Azure OpenAI (personal laptop) ---
+export GOOSE_PROVIDER=azure_openai
+[ -f ~/AZURE_OPENAI_API_KEY ] && export AZURE_OPENAI_API_KEY="$(cat ~/AZURE_OPENAI_API_KEY)"
+[ -f ~/AZURE_OPENAI_API_KEY ] && export AZURE_API_KEY="$(cat ~/AZURE_OPENAI_API_KEY)"
+export AZURE_OPENAI_ENDPOINT="https://<your-resource>.cognitiveservices.azure.com/"
+export AZURE_OPENAI_DEPLOYMENT_NAME="gpt-5.2-chat"
+export AZURE_OPENAI_API_VERSION="2025-04-01-preview"
+export GOOSE_LEAD_MODEL="gpt-5.2-chat"
+export GOOSE_MODEL="gpt-4.1"
+# Enhanced editing (Azure OpenAI v1-compatible endpoint)
+export GOOSE_EDITOR_API_KEY="$AZURE_OPENAI_API_KEY"
+export GOOSE_EDITOR_HOST="https://<your-resource>.openai.azure.com/openai/v1"
+export GOOSE_EDITOR_MODEL="gpt-5.2-chat"   # or whatever model/deployment id Azure expects
+export GOOSE_LEAD_TURNS=5
+export GOOSE_LEAD_FAILURE_THRESHOLD=1
+export GOOSE_LEAD_FALLBACK_TURNS=2

@@ -1,0 +1,26 @@
+# Never commit these. hooks/pre-commit checks again before every commit.
+*.local
+.gitconfig-personal
+.env
+.env.*
+.envrc
+.secret
+*.age
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+id_ecdsa*
+.databrickscfg
+.netrc
+.npmrc
+.pypirc
+passwords.conf
+account.muttrc
+*.sqlite
+*.sqlite3
+*.shada
+*.swp
+*.swo
+*.bak
+.DS_Store

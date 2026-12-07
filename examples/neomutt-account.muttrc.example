@@ -1,0 +1,5 @@
+# Copy to ~/.config/neomutt/account.muttrc and edit. Never committed.
+source ~/.config/neomutt/passwords.conf   # sets imap_pass / smtp_pass
+set imap_user = "you@example.com"
+set from      = "you@example.com"
+set realname  = "Your Name"

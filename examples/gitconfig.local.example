@@ -1,0 +1,13 @@
+# Copy to ~/.gitconfig.local and edit. Included at the end of ~/.gitconfig. Never committed.
+
+# --- Personal laptop ---------------------------------------------------------
+[user]
+	name = Your Name
+	email = 12345+you@users.noreply.github.com
+
+# --- Work machine: work identity by default, personal one inside ~/dotfiles ----
+# [user]
+# 	name = Your Name
+# 	email = you@example.com
+# [includeIf "gitdir:~/dotfiles/"]
+# 	path = ~/.gitconfig-personal    # holds a [user] block with your no-reply email

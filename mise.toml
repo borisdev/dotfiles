@@ -1,0 +1,11 @@
+# Dev tools managed by mise (https://mise.jdx.dev).
+# bootstrap.sh links this file to ~/.config/mise/config.toml, mise's global
+# config, so these tools are on PATH in every directory.
+# Move to newer releases with: mise upgrade
+
+[tools]
+neovim = "stable"   # Neovim's "stable" release
+node = "lts"        # current Node.js LTS line
+just = "latest"
+uv = "latest"
+gh = "latest"       # GitHub CLI

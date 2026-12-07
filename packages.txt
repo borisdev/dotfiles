@@ -1,0 +1,21 @@
+# apt packages (Ubuntu 24.04 / WSL2). One per line; "#" starts a comment.
+# Installed by bootstrap.sh. Docker Engine packages are installed separately
+# in bootstrap.sh because they come from Docker's own apt repo.
+
+zsh
+tmux
+git
+build-essential
+curl
+unzip
+ripgrep
+fd-find           # the binary is "fdfind" on Ubuntu
+jq
+htop
+stow              # links home/ into $HOME
+fzf
+postgresql-client   # psql
+
+# Dependencies kept from the earlier setup
+ca-certificates   # HTTPS for curl and Docker's apt repo
+libatomic1        # needed by the official Node.js binaries (mise's node)
