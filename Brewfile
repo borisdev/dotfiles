@@ -57,6 +57,7 @@ brew "luajit"
 brew "luarocks"
 brew "macvim"
 brew "maven"
+brew "mise"          # dev tools from mise.toml, same versions as Linux
 brew "notmuch"
 brew "neomutt"
 brew "neovim"

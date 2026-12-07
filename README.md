@@ -6,7 +6,7 @@ Ubuntu/WSL2 box (work). Improve something on either one, commit, pull on the oth
 | Path | What |
 |---|---|
 | `home/` | the dotfiles, linked into `$HOME` with [GNU stow](https://www.gnu.org/software/stow/) |
-| `mise.toml` | dev tools for both machines: neovim, node LTS, just, uv, gh |
+| `mise.toml` | dev tools for both machines: neovim, node LTS, just, uv, gh, glow, go-grip |
 | `packages.txt` | apt packages (Linux) |
 | `Brewfile` | Homebrew packages (macOS) |
 | `bootstrap.sh` | Linux setup: apt, Azure CLI, Docker, mise, Claude Code, SSH keys, links. Safe to rerun |
@@ -29,7 +29,12 @@ git clone https://github.com/borisdev/dotfiles ~/dotfiles
 brew bundle --file ~/dotfiles/Brewfile
 stow -d ~/dotfiles -t ~ home
 git -C ~/dotfiles config core.hooksPath hooks
+mkdir -p ~/.config/mise && ln -s ~/dotfiles/mise.toml ~/.config/mise/config.toml
+mise install
 ```
+
+Once mise is active, its versions of neovim, node, uv, gh and glow come first on
+`PATH`; the Homebrew copies of those can be removed from the `Brewfile`.
 
 If stow reports conflicts, an existing file is in the way: move it aside
 (`mv ~/.zshrc ~/.zshrc.pre-dotfiles`) and run it again. Nothing is overwritten.

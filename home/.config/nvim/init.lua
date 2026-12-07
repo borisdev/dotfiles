@@ -281,6 +281,49 @@ require("lazy").setup({
       end,
     },
     {
+      -- Claude Code in a Neovim split, connected like the VS Code extension:
+      -- it sees your selection, and its edits open as diffs (:w accepts, :q rejects).
+      -- Spec from the plugin README: https://github.com/coder/claudecode.nvim
+      "coder/claudecode.nvim",
+      dependencies = { "folke/snacks.nvim" },
+      config = true,
+      cmd = {
+        "ClaudeCode", "ClaudeCodeFocus", "ClaudeCodeSelectModel", "ClaudeCodeAdd",
+        "ClaudeCodeSend", "ClaudeCodeSendText", "ClaudeCodeTreeAdd", "ClaudeCodeStatus",
+        "ClaudeCodeStart", "ClaudeCodeStop", "ClaudeCodeOpen", "ClaudeCodeClose",
+        "ClaudeCodeDiffAccept", "ClaudeCodeDiffDeny", "ClaudeCodeCloseAllDiffs",
+      },
+      keys = {
+        { "<leader>a", nil, desc = "AI/Claude Code" },
+        { "<leader>ac", "<cmd>ClaudeCode<cr>", desc = "Toggle Claude" },
+        { "<leader>af", "<cmd>ClaudeCodeFocus<cr>", desc = "Focus Claude" },
+        { "<leader>ar", "<cmd>ClaudeCode --resume<cr>", desc = "Resume Claude" },
+        { "<leader>aC", "<cmd>ClaudeCode --continue<cr>", desc = "Continue Claude" },
+        { "<leader>am", "<cmd>ClaudeCodeSelectModel<cr>", desc = "Select Claude model" },
+        { "<leader>ab", "<cmd>ClaudeCodeAdd %<cr>", desc = "Add current buffer" },
+        { "<leader>as", "<cmd>ClaudeCodeSend<cr>", mode = "v", desc = "Send to Claude" },
+        {
+          "<leader>as",
+          "<cmd>ClaudeCodeTreeAdd<cr>",
+          desc = "Add file",
+          ft = { "NvimTree", "neo-tree", "oil", "minifiles", "netrw", "snacks_picker_list" },
+        },
+        { "<leader>aa", "<cmd>ClaudeCodeDiffAccept<cr>", desc = "Accept diff" },
+        { "<leader>ad", "<cmd>ClaudeCodeDiffDeny<cr>", desc = "Deny diff" },
+      },
+      init = function()
+        -- In the Claude terminal, Ctrl+Q leaves terminal mode so you can move around
+        -- the response with normal Vim keys (Esc goes to Claude Code instead).
+        -- Press i to type to Claude again.
+        vim.api.nvim_create_autocmd("FileType", {
+          pattern = "claudecode",
+          callback = function(args)
+            vim.keymap.set("t", "<C-q>", "<C-\\><C-n>", { buffer = args.buf, desc = "Leave terminal mode" })
+          end,
+        })
+      end,
+    },
+    {
         'tpope/vim-fugitive'
     },
     "williamboman/mason.nvim",

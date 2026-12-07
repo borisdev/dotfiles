@@ -9,3 +9,5 @@ node = "lts"        # current Node.js LTS line
 just = "latest"
 uv = "latest"
 gh = "latest"       # GitHub CLI
+glow = "latest"     # renders Markdown in the terminal
+"github:chrishrb/go-grip" = "latest"   # previews Markdown in the browser, GitHub style

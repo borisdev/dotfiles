@@ -5,7 +5,7 @@
 #   apt packages   packages.txt (next to this script)
 #   Azure CLI      Microsoft's official apt repo
 #   Docker Engine  Docker's official apt repo (not Docker Desktop)
-#   dev tools      mise + mise.toml: neovim, node LTS, just, uv, gh
+#   dev tools      mise + mise.toml: neovim, node LTS, just, uv, gh, glow, go-grip
 #   shell config   mise activation, nvim as $VISUAL/$EDITOR (.bashrc, .zshrc)
 #   Claude Code    native installer, plus its MCP servers
 #   SSH keys       default ed25519 key, Azure DevOps RSA key + ssh config
