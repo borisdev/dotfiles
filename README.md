@@ -32,6 +32,9 @@ stow -d ~/dotfiles -t ~ home
 git -C ~/dotfiles config core.hooksPath hooks
 mkdir -p ~/.config/mise && ln -s ~/dotfiles/mise.toml ~/.config/mise/config.toml
 mise install
+# Neovim's Python host (bootstrap.sh does this on Linux)
+[ -x ~/.venvs/nvim/bin/python ] || uv venv ~/.venvs/nvim
+uv pip install --python ~/.venvs/nvim/bin/python pynvim jupyter_client nbformat
 ```
 
 Once mise is active, its versions of neovim, node, uv, gh and glow come first on

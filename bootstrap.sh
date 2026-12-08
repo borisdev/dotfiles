@@ -7,6 +7,7 @@
 #   Docker Engine  Docker's official apt repo (not Docker Desktop)
 #   dev tools      mise + mise.toml: neovim, node LTS, just, uv, gh, glow, go-grip
 #   shell config   mise activation, nvim as $VISUAL/$EDITOR (.bashrc, .zshrc)
+#   Neovim Python  ~/.venvs/nvim with pynvim, jupyter_client, nbformat (molten-nvim)
 #   Windows side   WezTerm config from windows/wezterm.lua (WSL only)
 #   Claude Code    native installer, plus its MCP servers
 #   SSH keys       default ed25519 key, Azure DevOps RSA key + ssh config
@@ -147,6 +148,21 @@ set_editor() { # <rc file>
 }
 set_editor "$HOME/.bashrc"
 set_editor "$HOME/.zshrc"
+
+# ---------------------------------------------------------------------------
+log "Neovim Python host (~/.venvs/nvim)"
+# init.lua points python3_host_prog here. molten-nvim (Jupyter in Neovim) needs
+# pynvim and jupyter_client in it; nbformat lets it read and write .ipynb output.
+# A project that runs code also needs ipykernel in its own venv (molten docs).
+NVIM_VENV="$HOME/.venvs/nvim"
+NVIM_PY_PKGS=(pynvim jupyter_client nbformat)
+if [ -x "$NVIM_VENV/bin/python" ] && "$NVIM_VENV/bin/python" -c 'import pynvim, jupyter_client, nbformat' 2>/dev/null; then
+  ok "$NVIM_VENV has ${NVIM_PY_PKGS[*]}"
+else
+  [ -x "$NVIM_VENV/bin/python" ] || "$MISE" exec -- uv venv "$NVIM_VENV"
+  "$MISE" exec -- uv pip install --python "$NVIM_VENV/bin/python" "${NVIM_PY_PKGS[@]}"
+  echo "    installed ${NVIM_PY_PKGS[*]} into $NVIM_VENV; then in Neovim: :Lazy build molten-nvim"
+fi
 
 # ---------------------------------------------------------------------------
 log "Dotfiles (home/ -> \$HOME)"
