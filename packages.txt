@@ -18,6 +18,7 @@ postgresql-client   # psql
 wl-clipboard      # wl-copy/wl-paste: Neovim's "+ register <-> Windows clipboard via WSLg
 xdg-utils         # xdg-open: how Linux tools (go-grip, gh, ...) open a link
 wslu              # wslview: makes that open the Windows default browser on WSL
+imagemagick       # convert/identify: image.nvim's magick_cli processor
 
 # Dependencies kept from the earlier setup
 ca-certificates   # HTTPS for curl and Docker's apt repo

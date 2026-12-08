@@ -443,13 +443,6 @@ require("lazy").setup({
     -- nvim-lint: Linting (Ruff for Python)
     -------------------------------------------------------
     {
-        "vhyrro/luarocks.nvim",
-        priority = 1001, -- this plugin needs to run before molten-nvim
-        opts = {
-            rocks = { "magick" },
-        },
-    },
-    {
         "3rd/image.nvim",
         event = "VeryLazy",
         dependencies = {
@@ -460,6 +453,9 @@ require("lazy").setup({
         },
         opts = {
             backend = "kitty",
+            -- Runs the ImageMagick commands (magick or convert), so no Lua rock is
+            -- needed. See docs/2026-12-08-lazy-rocks-fix.md
+            processor = "magick_cli",
             integrations = {
                 markdown = {
                     enabled = true,
@@ -707,6 +703,12 @@ require("lazy").setup({
         fix_goose_colors()
       end,
     },
+}, {
+    -- No luarocks: the only plugin that wanted rocks was image.nvim (for the
+    -- magick rock), and it uses the magick_cli processor instead. With rocks on,
+    -- lazy.nvim compiles Lua 5.1 via hererocks, which needs readline headers.
+    -- See docs/2026-12-08-lazy-rocks-fix.md
+    rocks = { enabled = false },
 })
 
 
