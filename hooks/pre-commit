@@ -3,6 +3,10 @@
 
 This repo is public. Enabled by bootstrap.sh (git config core.hooksPath hooks).
 If a match is a false positive, fix the pattern here rather than using --no-verify.
+
+  hooks/pre-commit         check the commit being made (what git runs)
+  hooks/pre-commit --all   check every version of every file in the history,
+                           i.e. all that a clone exposes (what GitHub Actions runs)
 """
 import re, subprocess, sys
 
@@ -27,28 +31,53 @@ SECRETS = {
     "IPv4 address":         r"\b(?!(?:127|0|10)\.)(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}\b",
 }
 
-def git(*args):
-    return subprocess.run(["git", *args], capture_output=True, check=True).stdout
+def git(*args, stdin=None):
+    return subprocess.run(["git", *args], input=stdin, capture_output=True, check=True).stdout
+
+def staged():
+    """The files in the commit being made, as (path, object to read)."""
+    names = git("diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z").decode().split("\0")
+    return [(f, f":{f}") for f in names if f]
+
+def history():
+    """Every version of every file in every commit, as (path, blob id)."""
+    paths = {}
+    for line in git("rev-list", "--objects", "--all").decode().splitlines():
+        sha, _, path = line.partition(" ")
+        if path:
+            paths.setdefault(sha, path)
+    kinds = git("cat-file", "--batch-check=%(objectname) %(objecttype)",
+                stdin="\n".join(paths).encode()).decode().splitlines()
+    return [(paths[sha], sha) for sha, kind in (k.split() for k in kinds) if kind == "blob"]
 
 def mask(s):
     return s[:4] + "…" if len(s) > 6 else s
 
+full = "--all" in sys.argv[1:]
 problems = []
-files = [f for f in git("diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z").decode().split("\0") if f]
-for f in files:
+for f, obj in (history() if full else staged()):
+    where = f"{f} (version {obj[:7]})" if full else f
     if PRIVATE_NAMES.search(f):
-        problems.append(f"{f}: private file type, keep it out of the repo")
+        problems.append(f"{where}: private file type, keep it out of the repo")
         continue
-    text = "\n".join(s.decode("latin-1") for s in re.findall(rb"[\x20-\x7e\t]{4,}", git("show", f":{f}")))
+    text = "\n".join(s.decode("latin-1") for s in re.findall(rb"[\x20-\x7e\t]{4,}", git("show", obj)))
     for n, line in enumerate(text.splitlines(), 1):
         for rule, rx in SECRETS.items():
             m = re.search(rx, line)
             if m:
-                problems.append(f"{f}:{n}: {rule} [{mask(m.group(0))}]")
+                problems.append(f"{where}:{n}: {rule} [{mask(m.group(0))}]")
 
 if problems:
-    print("pre-commit: refusing to commit. This repo is public.\n", file=sys.stderr)
+    if full:
+        print("secret check: the repo's history holds something that must not be public.\n", file=sys.stderr)
+    else:
+        print("pre-commit: refusing to commit. This repo is public.\n", file=sys.stderr)
     for p in problems:
         print("  " + p, file=sys.stderr)
-    print("\nMove it to a per-machine *.local file or a file outside the repo (see examples/).", file=sys.stderr)
+    if full:
+        print("\nTreat a leaked secret as exposed: revoke or rotate it first, then remove it from history.", file=sys.stderr)
+    else:
+        print("\nMove it to a per-machine *.local file or a file outside the repo (see examples/).", file=sys.stderr)
     sys.exit(1)
+if full:
+    print("secret check: history is clean")
