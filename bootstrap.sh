@@ -7,6 +7,7 @@
 #   Docker Engine  Docker's official apt repo (not Docker Desktop)
 #   dev tools      mise + mise.toml: neovim, node LTS, just, uv, gh, glow, go-grip
 #   shell config   mise activation, nvim as $VISUAL/$EDITOR (.bashrc, .zshrc)
+#   Windows side   WezTerm config from windows/wezterm.lua (WSL only)
 #   Claude Code    native installer, plus its MCP servers
 #   SSH keys       default ed25519 key, Azure DevOps RSA key + ssh config
 #   dotfiles       home/ linked into $HOME with GNU stow; secret check enabled
@@ -167,6 +168,34 @@ fi
 [ -f "$HOME/.gitconfig.local" ] || echo "    note: create ~/.gitconfig.local from examples/gitconfig.local.example"
 
 # ---------------------------------------------------------------------------
+log "Windows side (WSL only): WezTerm"
+if ! grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null; then
+  ok "not WSL, skipped"
+elif ! command -v wslvar >/dev/null; then
+  echo "    wslvar not found (wslu is in packages.txt); skipping"
+else
+  winhome=$(wslpath "$(wslvar USERPROFILE 2>/dev/null)" 2>/dev/null || true)
+  wez="$winhome/.wezterm.lua"
+  if [ -z "$winhome" ] || [ ! -d "$winhome" ]; then
+    echo "    could not find the Windows home folder; skipping"
+  elif cmp -s "$DOTFILES/windows/wezterm.lua" "$wez"; then
+    ok "$wez matches windows/wezterm.lua"
+  else
+    if [ -e "$wez" ]; then
+      cp "$wez" "$wez.bak.$(date +%Y%m%d%H%M%S)"
+      echo "    saved the old $wez as .bak"
+    fi
+    cp "$DOTFILES/windows/wezterm.lua" "$wez"
+    echo "    installed $wez (WezTerm reloads it on its own)"
+  fi
+  # Pastes that show ^[[200~ come from the ConPTY copy WezTerm ships (README, "Windows side").
+  if [ -f "/mnt/c/Program Files/WezTerm/conpty.dll" ]; then
+    echo "    note: WezTerm's bundled conpty.dll is in use. If pasted text shows ^[[200~,"
+    echo "          rename it and OpenConsole.exe as the README says (\"Windows side\")."
+  fi
+fi
+
+# ---------------------------------------------------------------------------
 log "Claude Code"
 if [ -x "$CLAUDE" ]; then
   ok "claude $("$CLAUDE" --version | cut -d' ' -f1) installed (it updates itself)"
@@ -182,6 +211,22 @@ fi
     "$CLAUDE" mcp add arize-ax-docs --transport http https://arize.com/docs/mcp
   fi
 )
+# Ctrl+G opens the prompt in $VISUAL with Claude's last reply above it as
+# comments, to copy from ("Show last response in external editor" in /config).
+# The setting lives in ~/.claude.json, which also holds account data and so is
+# never committed: set just this key. A Claude Code session that is running
+# can write over it; if so, rerun this script once it is closed.
+cj="$HOME/.claude.json"
+if [ "$(jq -r '.externalEditorContext // false' "$cj" 2>/dev/null)" = true ]; then
+  ok "Claude Code shows the last response in the external editor"
+elif [ -f "$cj" ]; then
+  tmp=$(mktemp)
+  jq '.externalEditorContext = true' "$cj" > "$tmp" && cat "$tmp" > "$cj"
+  rm -f "$tmp"
+  echo "    turned on: show last response in external editor (Ctrl+G)"
+else
+  echo "    note: start claude once, then rerun to turn on the last response in Ctrl+G"
+fi
 
 # ---------------------------------------------------------------------------
 log "SSH keys"

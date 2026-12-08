@@ -10,6 +10,7 @@ Ubuntu/WSL2 box (work). Improve something on either one, commit, pull on the oth
 | `packages.txt` | apt packages (Linux) |
 | `Brewfile` | Homebrew packages (macOS) |
 | `bootstrap.sh` | Linux setup: apt, Azure CLI, Docker, mise, Claude Code, SSH keys, links. Safe to rerun |
+| `windows/` | the Windows side of the WSL machine: `wezterm.lua`, copied by `bootstrap.sh` |
 | `examples/` | templates for the per-machine files below |
 | `hooks/pre-commit` | refuses commits containing secrets, private files, emails or IPs |
 
@@ -46,9 +47,36 @@ If stow reports conflicts, an existing file is in the way: move it aside
 | `~/.gitconfig.local` | git name and email; on the work machine, the work email plus an `includeIf` so commits here use the personal no-reply address | `examples/gitconfig.local.example` |
 | `~/.zshrc.local` | AI provider endpoints and models, machine-only paths | `examples/zshrc.local.example` |
 | `~/.config/neomutt/account.muttrc` | mail account | `examples/neomutt-account.muttrc.example` |
+| `~/MINUET_ANTHROPIC_API_KEY` | Anthropic API key for Neovim's AI completion (minuet-ai.nvim), `chmod 600`; without it the plugin stays off | none: the key on one line |
 
 Secrets live in files outside the repo (for example `~/AZURE_OPENAI_API_KEY`,
-`chmod 600`) and are read at shell startup.
+`chmod 600`) and are read at shell startup. One exception: Neovim's minuet-ai.nvim
+reads `~/MINUET_ANTHROPIC_API_KEY` itself, so the key never enters the shell
+environment, where Claude Code would pick up an `ANTHROPIC_API_KEY` and bill it.
+
+## Windows side (WSL machine)
+
+`bootstrap.sh` copies `windows/wezterm.lua` to `%USERPROFILE%\.wezterm.lua` (the old
+file is kept as `.bak.<date>`). Edit the repo copy, not the Windows one.
+
+**Pasted text shows `^[[200~` in WSL.** The `^[[200~` and `^[[201~` markers wrap
+pasted text so a shell can tell a paste from typing. They leak through as text
+when the ConPTY layer between WezTerm and WSL double-encodes them. Microsoft fixed
+a bug like this in ConPTY in 2025 ([microsoft/terminal#18579]). WezTerm
+20240203 ships its own older `conpty.dll` and `OpenConsole.exe`, and uses those in
+place of Windows' own ConPTY. To use the Windows one, rename them from an
+administrator PowerShell, then quit every WezTerm window and start it again:
+
+```powershell
+cd "C:\Program Files\WezTerm"
+Rename-Item conpty.dll conpty.dll.bak
+Rename-Item OpenConsole.exe OpenConsole.exe.bak
+```
+
+To undo, rename them back. Installing or upgrading WezTerm puts the files back;
+`bootstrap.sh` prints a note while they are present.
+
+[microsoft/terminal#18579]: https://github.com/microsoft/terminal/issues/18579
 
 ## Day to day
 
