@@ -64,14 +64,17 @@ pasted text so a shell can tell a paste from typing. They leak through as text
 when the ConPTY layer between WezTerm and WSL double-encodes them. Microsoft fixed
 a bug like this in ConPTY in 2025 ([microsoft/terminal#18579]). WezTerm
 20240203 ships its own older `conpty.dll` and `OpenConsole.exe`, and uses those in
-place of Windows' own ConPTY. To use the Windows one, rename them from an
-administrator PowerShell, then quit every WezTerm window and start it again:
+place of Windows' own ConPTY. To use the Windows one, rename them. Windows
+refuses ("Access to the path is denied", even as administrator) while WezTerm is
+running, so first quit every WezTerm window. Then, in an administrator
+PowerShell in another terminal (such as Windows Terminal), run:
 
 ```powershell
 cd "C:\Program Files\WezTerm"
-Rename-Item conpty.dll conpty.dll.bak
-Rename-Item OpenConsole.exe OpenConsole.exe.bak
+if (Get-Process | Where-Object { $_.Path -like "$PWD\*" }) { "WezTerm is still running: close every WezTerm window first" } else { Rename-Item conpty.dll conpty.dll.bak; Rename-Item OpenConsole.exe OpenConsole.exe.bak; Get-ChildItem conpty*, OpenConsole* | Select-Object Name }
 ```
+
+Start WezTerm again and paste something to check.
 
 To undo, rename them back. Installing or upgrading WezTerm puts the files back;
 `bootstrap.sh` prints a note while they are present.
