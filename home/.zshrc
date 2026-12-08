@@ -139,7 +139,15 @@ autoload -U +X bashcompinit && bashcompinit
 [ -x /opt/homebrew/bin/terraform ] && complete -o nospace -C /opt/homebrew/bin/terraform terraform
 
 # Set up fzf key bindings and fuzzy completion
-command -v fzf >/dev/null && source <(fzf --zsh)
+if command -v fzf >/dev/null; then
+    if fzf --zsh >/dev/null 2>&1; then
+        source <(fzf --zsh)    # fzf 0.48+ (Homebrew)
+    elif [ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]; then
+        # Ubuntu's older fzf has no --zsh; it ships the same scripts here
+        source /usr/share/doc/fzf/examples/key-bindings.zsh
+        source /usr/share/doc/fzf/examples/completion.zsh
+    fi
+fi
 
 # Ensure Homebrew paths take priority (no conda interference)
 [[ "$OSTYPE" == darwin* ]] && export PATH="/opt/homebrew/bin:$PATH"
