@@ -65,10 +65,6 @@ fi
 [ -f ~/GITHUB_PERSONAL_ACCESS_TOKEN ] && export GITHUB_PERSONAL_ACCESS_TOKEN="$(cat ~/GITHUB_PERSONAL_ACCESS_TOKEN)"
 export EDITOR=nvim
 export VISUAL=nvim
-export GOOSE_DISABLE_KEYRING=1
-export GOOSE_TELEMETRY_ENABLED=false
-export GOOSE_MODE=approve
-# Goose provider, Azure OpenAI endpoint and models are per machine: ~/.zshrc.local
 alias vim=nvim
 # Guard against `rm`. The old form was `alias rm="echo use: trash"`, which printed to
 # STDOUT and exited 0 — so scripts, CI and coding agents read the refusal as success and

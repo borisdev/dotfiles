@@ -81,9 +81,9 @@ vim.api.nvim_create_autocmd("FileType", {
 -- Workaround for treesitter highlighter race / extmark range errors
 vim.g._ts_force_sync_parsing = true
 
--- Stop treesitter in nofile markdown/goose floats to prevent crashes
+-- Stop treesitter in nofile markdown floats to prevent crashes
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = { "markdown", "goose" },
+  pattern = { "markdown" },
   callback = function(args)
     if vim.bo[args.buf].buftype == "nofile" then
       pcall(vim.treesitter.stop, args.buf)
@@ -647,47 +647,18 @@ require("lazy").setup({
       end,
     },
     {
-      "azorng/goose.nvim",
-      dependencies = {
-        "nvim-lua/plenary.nvim",
-        {
-          "MeanderingProgrammer/render-markdown.nvim",
-          opts = { anti_conceal = { enabled = true } },
-        },
-      },
-      config = function()
-        -- Ensure goose CLI is in PATH
-        local goose_path = vim.fn.expand("~/.local/bin")
-        if not string.match(vim.env.PATH, goose_path) then
-          vim.env.PATH = goose_path .. ":" .. vim.env.PATH
-        end
-        
-        require("goose").setup({ 
-          default_global_keymaps = true,
-          ui = {
-            window_width = 0.8,
-            window_height = 0.8,
-            min_height = 10,
-            min_width = 40
-          },
-          goose = {
-            session_auto_create = true,
-            session_name_prefix = "nvim-"
-          }
-        })
-        
-        -- Fix Goose.nvim floating window colors to remove purple
-        local function fix_goose_colors()
+      -- Renders markdown in the buffer (headings, code blocks, tables).
+      "MeanderingProgrammer/render-markdown.nvim",
+      opts = { anti_conceal = { enabled = true } },
+      config = function(_, opts)
+        require("render-markdown").setup(opts)
+
+        -- Floats like the editor, and readable markdown code blocks and tables
+        -- (the default theme draws grey blocks with near-invisible text).
+        local function fix_colors()
           vim.api.nvim_set_hl(0, "NormalFloat", { link = "Normal" })
           vim.api.nvim_set_hl(0, "FloatBorder", { link = "WinSeparator" })
 
-          -- Goose-specific groups (override the purple theme)
-          vim.api.nvim_set_hl(0, "GooseBackground", { bg = "NONE", fg = "NONE" })
-          vim.api.nvim_set_hl(0, "GooseBorder", { link = "WinSeparator" })
-          vim.api.nvim_set_hl(0, "GooseInput", { link = "Normal" })
-          vim.api.nvim_set_hl(0, "GooseOutput", { link = "Normal" })
-
-          -- Fix markdown rendering in goose windows (grey blocks with invisible text)
           vim.api.nvim_set_hl(0, "RenderMarkdownCode", { bg = "#2d2d2d", fg = "#d4d4d4" })
           vim.api.nvim_set_hl(0, "RenderMarkdownCodeInline", { bg = "#3a3a3a", fg = "#e6e6e6" })
           vim.api.nvim_set_hl(0, "RenderMarkdownTableHead", { bg = "#2d2d2d", fg = "#ffffff", bold = true })
@@ -698,9 +669,69 @@ require("lazy").setup({
           vim.api.nvim_set_hl(0, "@markup.raw.markdown_inline", { bg = "#3a3a3a", fg = "#e6e6e6" })
           vim.api.nvim_set_hl(0, "@markup.raw.block.markdown", { bg = "#2d2d2d", fg = "#d4d4d4" })
         end
-        
-        vim.api.nvim_create_autocmd("ColorScheme", { callback = fix_goose_colors })
-        fix_goose_colors()
+
+        vim.api.nvim_create_autocmd("ColorScheme", { callback = fix_colors })
+        fix_colors()
+      end,
+    },
+    {
+      -- AI ghost text as you type, from Claude Haiku 5.5 over the Anthropic API
+      -- (billed per token, roughly $0.0005 a suggestion). In insert mode:
+      --   Alt+A accept all   Alt+a accept line   Alt+w accept word
+      --   Alt+] next / ask now   Alt+[ previous   Alt+e dismiss
+      -- The API key is read from the file ~/MINUET_ANTHROPIC_API_KEY (chmod 600,
+      -- never committed), or $MINUET_ANTHROPIC_API_KEY. Not $ANTHROPIC_API_KEY:
+      -- Claude Code reads that too and would switch to billing the API key.
+      -- Whatever is around the cursor is sent to Anthropic; .env and other
+      -- secret-looking files are skipped below.
+      "milanglacier/minuet-ai.nvim",
+      event = "InsertEnter",
+      config = function()
+        local key = vim.env.MINUET_ANTHROPIC_API_KEY
+        local key_file = vim.fn.expand("~/MINUET_ANTHROPIC_API_KEY")
+        if (key == nil or key == "") and vim.fn.filereadable(key_file) == 1 then
+          key = vim.trim(table.concat(vim.fn.readfile(key_file), ""))
+        end
+        if key == nil or key == "" then
+          vim.notify("minuet: no API key in ~/MINUET_ANTHROPIC_API_KEY, so AI completion is off",
+            vim.log.levels.WARN)
+          return
+        end
+
+        -- Never send these to the API automatically.
+        local function not_secret()
+          local name = vim.fn.expand("%:t")
+          return not (name:match("^%.env") or name:match("%.pem$") or name:match("%.key$")
+            or name:match("secret") or name:match("credential") or name:match("%.local$")
+            or name == ".netrc" or name:match("^id_%w+$") or name:match("^id_%w+%.pub$"))
+        end
+
+        require("minuet").setup({
+          provider = "claude",
+          n_completions = 1, -- ghost text shows one at a time; Alt+] asks for another
+          enable_predicates = { not_secret },
+          provider_options = {
+            claude = {
+              model = "claude-haiku-5-5",
+              api_key = function() return key end,
+              -- thinking adds latency before the first token
+              optional = { thinking = { type = "disabled" } },
+            },
+          },
+          virtualtext = {
+            auto_trigger_ft = { "*" },
+            auto_trigger_ignore_ft = { "TelescopePrompt", "oil", "claudecode" },
+            keymap = {
+              accept = "<A-A>",
+              accept_line = "<A-a>",
+              accept_word = "<A-w>",
+              accept_n_lines = "<A-z>",
+              next = "<A-]>",
+              prev = "<A-[>",
+              dismiss = "<A-e>",
+            },
+          },
+        })
       end,
     },
 }, {

@@ -127,9 +127,13 @@ after it was clean. A machine with no old cache does not hit this.
   no build step.
 - `~/.local/share/nvim/lazy-rocks` is not recreated on startup.
 - `require("image")` and the `magick_cli` processor module load.
+- After `sudo apt install -y imagemagick` (ImageMagick 6.9.12, which has
+  `convert`/`identify` but no `magick`): on a 40x20 PNG made with
+  `convert -size 40x20 xc:red test.png`, the processor's `get_format` returned
+  `"png"` and `get_dimensions` returned `{ width = 40, height = 20 }`.
 - image.nvim has no `:checkhealth` of its own.
-- Still printed at startup, not part of this fix: `goose: not found`
-  (goose.nvim runs the goose CLI, which is not installed on this machine).
+- The `goose: not found` message seen at startup came from goose.nvim, which was
+  removed from the config afterwards (separate change).
 
 Known limitation: drawing images needs terminal graphics. The config uses the
 `kitty` backend. WezTerm only accepts kitty graphics with `enable_kitty_graphics = true`
