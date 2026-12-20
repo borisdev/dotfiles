@@ -256,4 +256,20 @@ Start WezTerm again and paste something to check.
 To undo, rename them back. Installing or upgrading WezTerm puts the files back;
 `bootstrap.sh` prints a note while they are present.
 
+**Voice mode in Claude Code (`/voice`).** WSL has no sound card of its own. WSLg
+passes the Windows microphone in through a PulseAudio server
+(`PULSE_SERVER=unix:/mnt/wslg/PulseServer`, set by WSL). Claude Code records with
+SoX's `rec`, which reaches PulseAudio only through the `libsox-fmt-pulse` plugin.
+Both are in `packages.txt`. To check the microphone, record three seconds and play
+them back:
+
+```bash
+rec -q /tmp/mic.wav trim 0 3 && play -q /tmp/mic.wav
+```
+
+If it records silence, allow desktop apps to use the microphone in Windows
+(Settings → Privacy & security → Microphone). It needs WSLg, so WSL1 can't do it.
+The Mac needs nothing: Claude Code records through macOS itself and needs SoX
+(`brew install sox`) only if it says so.
+
 [microsoft/terminal#18579]: https://github.com/microsoft/terminal/issues/18579

@@ -280,6 +280,7 @@ echo "uv     $(uv --version)"
 echo "gh     $(gh --version | head -1)"'
 echo "fzf    $(fzf --version)"
 echo "psql   $(psql --version)"
+echo "sox    $(sox --version 2>/dev/null)"
 echo "az     $(az --version 2>/dev/null | head -1)"
 echo "docker $(docker --version)"
 echo "claude $("$CLAUDE" --version)"
