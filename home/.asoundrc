@@ -1,0 +1,11 @@
+# ALSA's default device -> PulseAudio.
+# WSL has no sound card, so ALSA's own default fails ("cannot find card '0'").
+# WSLg carries the Windows mic and speakers on a PulseAudio server instead, and
+# the pulse plugin (libasound2-plugins, in packages.txt) reaches it.
+# Used by Claude Code's /voice call. macOS has no ALSA and ignores this file.
+pcm.!default {
+    type pulse
+}
+ctl.!default {
+    type pulse
+}

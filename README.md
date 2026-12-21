@@ -269,7 +269,9 @@ passes the Windows microphone in through a PulseAudio server
 SoX's `rec`, which reaches PulseAudio only through the `libsox-fmt-pulse` plugin.
 Voice calls (`/voice call`: you talk, Claude talks back) go through ALSA instead,
 which reaches PulseAudio through `libasound2-plugins`. All three are in
-`packages.txt`. To check the microphone, record three seconds and play them back:
+`packages.txt`. ALSA's default device still points at a sound card WSL doesn't
+have, so `home/.asoundrc` points it at PulseAudio. To check the microphone, record
+three seconds and play them back:
 
 ```bash
 rec -q /tmp/mic.wav trim 0 3 && play -q /tmp/mic.wav
