@@ -13,7 +13,7 @@ import re, subprocess, sys
 PRIVATE_NAMES = re.compile(
     r"(^|/)(\.env(\..+)?|\.envrc|\.secret|.+\.age|.+\.pem|.+\.key|id_(rsa|ed25519|ecdsa)[^/]*"
     r"|\.databrickscfg|\.netrc|\.npmrc|\.pypirc|passwords\.conf|account\.muttrc|.+\.local"
-    r"|\.gitconfig-personal|.+\.sqlite3?|.+\.shada|.+\.sw[op]|\.DS_Store)$")
+    r"|\.gitconfig-personal|\.credentials\.json|.+\.sqlite3?|.+\.shada|.+\.sw[op]|\.DS_Store)$")
 SECRETS = {
     "OpenAI/Anthropic key": r"sk-(?:ant-)?[A-Za-z0-9_\-]{20,}",
     "GitHub token":         r"(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}|github_pat_\w{30,}",

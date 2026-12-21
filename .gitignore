@@ -24,3 +24,9 @@ account.muttrc
 *.swo
 *.bak
 .DS_Store
+
+# Claude Code: only settings.json is shared. The rest of ~/.claude holds the
+# login, history and transcripts; this keeps them out if ~/.claude ever gets
+# linked whole into the repo.
+home/.claude/*
+!home/.claude/settings.json

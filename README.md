@@ -17,7 +17,7 @@ on the other.
 
 | Path | What |
 |---|---|
-| `home/` | the dotfiles (zsh, git, Neovim, tmux, kitty, neomutt), linked into `$HOME` with [GNU stow](https://www.gnu.org/software/stow/) |
+| `home/` | the dotfiles (zsh, git, Neovim, tmux, kitty, neomutt, Claude Code's `settings.json`), linked into `$HOME` with [GNU stow](https://www.gnu.org/software/stow/) |
 | `mise.toml` | dev tools, same versions on both machines: neovim, node LTS, just, uv, gh, glow, go-grip |
 | `Brewfile` | Homebrew packages (macOS) |
 | `packages.txt` | apt packages (Linux) |
@@ -76,11 +76,18 @@ on the other.
 4. **Link the dotfiles into `$HOME`:**
 
    ```bash
+   mkdir -p ~/.claude
    stow -d ~/dotfiles -t ~ home
    ```
 
+   The `mkdir` comes first so that stow links only Claude Code's `settings.json`.
+   Without a `~/.claude` folder, stow would link the whole folder into the repo, and
+   Claude Code would then write your login and history there.
+
    If it lists conflicts, those files already exist. Move each aside
-   (`mv ~/.zshrc ~/.zshrc.pre-dotfiles`) and run it again.
+   (`mv ~/.zshrc ~/.zshrc.pre-dotfiles`) and run it again. For
+   `~/.claude/settings.json`, first copy any setting you want to keep into the repo's
+   copy.
 
 5. **Install the dev tools**, then **open a new terminal** so the new shell config,
    which activates mise, takes effect:
@@ -260,8 +267,9 @@ To undo, rename them back. Installing or upgrading WezTerm puts the files back;
 passes the Windows microphone in through a PulseAudio server
 (`PULSE_SERVER=unix:/mnt/wslg/PulseServer`, set by WSL). Claude Code records with
 SoX's `rec`, which reaches PulseAudio only through the `libsox-fmt-pulse` plugin.
-Both are in `packages.txt`. To check the microphone, record three seconds and play
-them back:
+Voice calls (`/voice call`: you talk, Claude talks back) go through ALSA instead,
+which reaches PulseAudio through `libasound2-plugins`. All three are in
+`packages.txt`. To check the microphone, record three seconds and play them back:
 
 ```bash
 rec -q /tmp/mic.wav trim 0 3 && play -q /tmp/mic.wav
@@ -271,5 +279,10 @@ If it records silence, allow desktop apps to use the microphone in Windows
 (Settings → Privacy & security → Microphone). It needs WSLg, so WSL1 can't do it.
 The Mac needs nothing: Claude Code records through macOS itself and needs SoX
 (`brew install sox`) only if it says so.
+
+How dictation starts and stops is set in the `voice` block of
+`home/.claude/settings.json`, which both machines share. With `"mode": "hold"` (the
+default) you hold Space while you talk and press Enter to send. With `"tap"`, you tap
+Space to start and tap it again to stop and send.
 
 [microsoft/terminal#18579]: https://github.com/microsoft/terminal/issues/18579

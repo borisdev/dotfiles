@@ -166,6 +166,11 @@ fi
 
 # ---------------------------------------------------------------------------
 log "Dotfiles (home/ -> \$HOME)"
+# home/.claude holds only Claude Code's settings.json. If ~/.claude did not exist
+# yet, stow would link the whole folder into this public repo, and Claude Code
+# would then write its login and history there. A real folder makes stow link
+# just the one file.
+mkdir -p "$HOME/.claude"
 # Links only if nothing in $HOME would be overwritten; otherwise lists what to move aside.
 if ! command -v stow >/dev/null; then
   echo "    stow is not installed (it is in packages.txt); skipping links"

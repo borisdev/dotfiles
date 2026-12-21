@@ -21,6 +21,7 @@ wslu              # wslview: makes that open the Windows default browser on WSL
 imagemagick       # convert/identify: image.nvim's magick_cli processor
 sox               # rec: Claude Code's voice mode records the microphone with it
 libsox-fmt-pulse  # lets SoX record through PulseAudio, which is how WSLg exposes the mic
+libasound2-plugins  # ALSA -> PulseAudio: Claude Code's /voice call (mic and speaker) on WSL
 
 # Dependencies kept from the earlier setup
 ca-certificates   # HTTPS for curl and Docker's apt repo
