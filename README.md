@@ -267,11 +267,16 @@ To undo, rename them back. Installing or upgrading WezTerm puts the files back;
 passes the Windows microphone in through a PulseAudio server
 (`PULSE_SERVER=unix:/mnt/wslg/PulseServer`, set by WSL). Claude Code records with
 SoX's `rec`, which reaches PulseAudio only through the `libsox-fmt-pulse` plugin.
-Voice calls (`/voice call`: you talk, Claude talks back) go through ALSA instead,
-which reaches PulseAudio through `libasound2-plugins`. All three are in
-`packages.txt`. ALSA's default device still points at a sound card WSL doesn't
-have, so `home/.asoundrc` points it at PulseAudio. To check the microphone, record
-three seconds and play them back:
+Both are in `packages.txt`.
+
+Voice calls (`/voice call`: you talk, Claude talks back) are built into Claude Code
+but not switched on yet: as of 2.1.354 (December 2026) `/voice` accepts only `hold`,
+`tap` and `off`. The setup for them is ready. Calls use ALSA rather than SoX, and
+ALSA reaches PulseAudio through `libasound2-plugins` (also in `packages.txt`).
+ALSA's default device points at a sound card WSL doesn't have, so `home/.asoundrc`
+points it at PulseAudio.
+
+To check the microphone, record three seconds and play them back:
 
 ```bash
 rec -q /tmp/mic.wav trim 0 3 && play -q /tmp/mic.wav
